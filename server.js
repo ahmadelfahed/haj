@@ -22,7 +22,7 @@ const path = require("node:path");
 const express = require("express");
 
 // ===== مفاتيح الإصدار (تعديل كود، مو متغير بيئة) =====
-const DEMO_MODE = true;
+const DEMO_MODE = false;
 const PAYMENT_MUTATIONS_ENABLED = false;
 
 const PORT = Number(process.env.PORT) || 3000;
