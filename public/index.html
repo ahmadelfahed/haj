@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f4c3a">
+<title>haj — نسخة تجريبية</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f4c3a'/%3E%3Ctext x='32' y='45' font-family='system-ui,sans-serif' font-size='34' font-weight='700' fill='%23ffffff' text-anchor='middle'%3Eh%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<script src="/config.js"></script>
+<style>
+:root{
+  --bg:#f6f7f4;
+  --ink:#17261f;
+  --green:#0f4c3a;
+  --green-soft:#e8efea;
+  --sand:#e7e1d1;
+  --gold:#a67c2e;
+  --gold-soft:#fff8ea;
+  --line:#d9d9d0;
+  --card:#ffffff;
+  --muted:#5b6b63;
+  --danger:#a12a2a;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:Tajawal,system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.7;
+  font-size:16px;
+}
+header{background:var(--green);color:#fff;padding:28px 20px 24px;text-align:center}
+header h1{margin:0;font-size:40px;font-weight:800;letter-spacing:3px;font-family:system-ui,-apple-system,sans-serif}
+header p{margin:6px 0 0;opacity:.9;font-size:15px}
+.demo-pill{display:inline-block;margin-top:10px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:700}
+main{max-width:640px;margin:0 auto;padding:18px 16px 40px}
+.demo-banner{background:var(--gold-soft);border:2px solid var(--gold);border-radius:12px;padding:12px 14px;margin-bottom:16px}
+.demo-banner .t{font-weight:800;color:#7a5a1d;margin-bottom:2px}
+.demo-banner .b{font-size:14px;color:#6b4a12}
+.city-title{margin:22px 4px 10px;font-size:17px;font-weight:700;color:var(--green)}
+.city-title:first-child{margin-top:0}
+.hotel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.hotel .head{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}
+.hotel h3{margin:0;font-size:19px;font-weight:700}
+.score{flex:0 0 auto;background:var(--green-soft);color:var(--green);border-radius:8px;padding:2px 9px;font-weight:700;font-size:15px;line-height:1.5}
+.meta{color:var(--muted);font-size:15px}
+.meta.en{font-size:13px;opacity:.85;direction:ltr;text-align:right}
+.meta.small{font-size:13px}
+.price{color:var(--gold);font-weight:800;margin:10px 0 14px}
+.price small{color:var(--muted);font-weight:400;font-size:13px}
+button,a.btn{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:13px 18px;background:var(--green);color:#fff;font-weight:500;width:100%;text-align:center}
+button.ghost{background:transparent;color:var(--green);border:1px solid var(--green);width:auto;padding:9px 16px;margin-bottom:14px}
+button.secondary{background:#fff;color:var(--green);border:1px solid var(--green);font-weight:500;margin-top:10px}
+button:disabled{opacity:.55;cursor:not-allowed}
+a.btn{display:block;text-decoration:none;background:var(--gold);margin-top:14px;font-weight:700}
+a.btn.call{background:transparent;color:var(--green);border:1px solid var(--green);font-weight:500;margin-top:10px}
+a.btn.hidden,button.hidden,.hidden{display:none}
+button:focus-visible,a.btn:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+label{display:block;margin:14px 0 5px;font-weight:500}
+input{font:inherit;width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input[type="tel"]{direction:ltr;text-align:right}
+.field-error{color:var(--danger);font-size:13px;margin-top:4px}
+.paybox{border:2px solid var(--gold);background:var(--gold-soft);border-radius:12px;padding:13px 15px;margin:18px 0 12px}
+.paybox .t{font-weight:800;color:#7a5a1d;margin-bottom:6px;font-size:15px}
+.paybox .line{font-size:14px;color:#5b4517;margin:3px 0}
+.paybox .line b{color:#7a5a1d;font-weight:800}
+.summary{background:var(--green-soft);border:1px solid #cfe0d6;border-radius:10px;padding:12px 14px;margin:14px 0;font-size:15px}
+.summary b{display:block;margin-bottom:4px}
+.summary .fee{margin-top:6px;font-size:14px;color:#7a5a1d;font-weight:700}
+.status{margin-top:14px;font-weight:500;min-height:1.7em}
+.ok{color:var(--green)}
+.err{color:var(--danger)}
+.demo-result{margin-top:12px;background:#fff;border:1px dashed var(--gold);border-radius:10px;padding:12px 14px;font-size:14px;color:#5b4517}
+.contact{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.contact .numrow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
+.contact .numrow .lbl{font-size:13px;color:var(--muted)}
+.contact .num{direction:ltr;font-weight:800;letter-spacing:.5px;font-size:16px}
+.hint{color:var(--muted);font-size:13px;margin-top:10px}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:6px 18px 30px;line-height:1.9}
+@media (prefers-reduced-motion:no-preference){button,a.btn{transition:opacity .18s,background-color .18s}}
+</style>
+</head>
+<body>
+<header>
+  <h1>haj</h1>
+  <p>احجز فندقك في مكة والمدينة</p>
+  <div class="demo-pill" id="demoPill">نسخة تجريبية — عرض فقط</div>
+</header>
+
+<main>
+  <div class="demo-banner" id="demoBanner">
+    <div class="t">نسخة تجريبية (Demo)</div>
+    <div class="b">
+      هذي الصفحة للعرض فقط. الفنادق والأسعار والأرقام كلها بيانات تجريبية،
+      وما فيه دفع حقيقي ولا إرسال لأي فندق.
+    </div>
+  </div>
+
+  <div id="reconcileBox" class="demo-banner hidden">
+    <div class="t">فيه دفعة سابقة ما اتأكدت</div>
+    <div class="b">قبل أي محاولة جديدة، لازم نتحقق من الدفعة السابقة أولاً.</div>
+    <button class="secondary" id="reconcile" type="button">تحقق من الدفعة السابقة</button>
+  </div>
+
+  <!-- قائمة الفنادق -->
+  <section id="list" aria-label="قائمة الفنادق التجريبية"></section>
+
+  <!-- صفحة الحجز -->
+  <section id="booking" class="hidden" aria-label="نموذج حجز تجريبي">
+    <button class="ghost" id="back" type="button">رجوع للفنادق</button>
+
+    <div class="hotel">
+      <h3 id="bName"></h3>
+      <div class="meta" id="bCity"></div>
+    </div>
+
+    <label for="name">الاسم</label>
+    <input id="name" name="name" autocomplete="off" placeholder="اكتب أي اسم للتجربة" enterkeyhint="next">
+
+    <label for="phone">رقم جوالك للتواصل</label>
+    <input id="phone" name="phone" type="tel" autocomplete="off" inputmode="tel" placeholder="+966500000000">
+    <div class="field-error hidden" id="phoneError">اكتب رقم جوال صحيح، مثال: +966500000000</div>
+
+    <label for="checkin">تاريخ الوصول</label>
+    <input id="checkin" name="checkin" type="date">
+
+    <label for="checkout">تاريخ المغادرة</label>
+    <input id="checkout" name="checkout" type="date">
+
+    <label for="guests">عدد الأشخاص</label>
+    <input id="guests" name="guests" type="number" min="1" max="20" step="1" value="1" inputmode="numeric">
+
+    <div class="summary hidden" id="summary"></div>
+
+    <div class="paybox">
+      <div class="t">قبل ما تدفع</div>
+      <div class="line">رسوم تأكيد الطلب: <b>0.01 Pi</b>، و<b>غير قابلة للاسترداد</b>.</div>
+      <div class="line">هذي <b>ليست ثمن الغرفة</b>. سعر الإقامة والدفع يتمان مع الفندق مباشرة.</div>
+      <div class="line" id="demoPayLine"><b>الدفع موقوف في النسخة التجريبية:</b> ما فيه أي خصم حقيقي.</div>
+    </div>
+
+    <button id="action" type="button">معاينة الطلب (تجريبي)</button>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <div class="demo-result hidden" id="demoResult"></div>
+
+    <!-- يُستخدم فقط في الإصدار الحقيقي بعد فتح الدفع -->
+    <div class="contact hidden" id="contact">
+      <div class="meta" id="contactIntro">أرسل الطلب للفندق أو اتصل به مباشرة:</div>
+      <a class="btn" id="send" target="_blank" rel="noopener">أرسل الطلب للفندق عبر واتساب</a>
+      <button class="secondary" id="copy" type="button">انسخ تفاصيل الطلب</button>
+      <a class="btn call" id="call">اتصل بالفندق</a>
+      <div class="numrow">
+        <span class="lbl">رقم الفندق</span>
+        <span class="num" id="phoneShown"></span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="footNote"></footer>
+
+<script>
+// ===================== بيانات الفنادق (تجريبية) =====================
+// كل ما هنا وهمي: أسماء، أسعار، تقييمات، مسافات، أرقام.
+// لا تحط أرقام فنادق حقيقية ولا بيانات عملاء في هذا الملف لين يفتح الإصدار الحقيقي.
+const CITIES = {
+  makkah:  { name: "مكة المكرمة",     haram: "المسجد الحرام" },
+  madinah: { name: "المدينة المنورة", haram: "المسجد النبوي" }
+};
+
+const HOTELS = [
+  {
+    id: "demo-makkah-a",
+    nameAr: "فندق تجريبي أ",
+    nameEn: "Demo Hotel A - Makkah",
+    city: "makkah",
+    price: 300,
+    review: 8.4,
+    reviews: 120,
+    distance: 400,
+    address: "عنوان تجريبي، مكة",
+    phone: "+966500000001",
+    email: null
+  },
+  {
+    id: "demo-makkah-b",
+    nameAr: "فندق تجريبي ب",
+    nameEn: "Demo Hotel B - Makkah",
+    city: "makkah",
+    price: 450,
+    review: 9.0,
+    reviews: 90,
+    distance: 450,
+    address: "عنوان تجريبي، مكة",
+    phone: "+966500000002",
+    email: null
+  },
+  {
+    id: "demo-madinah-a",
+    nameAr: "فندق تجريبي ج",
+    nameEn: "Demo Hotel C - Madinah",
+    city: "madinah",
+    price: 260,
+    review: 8.7,
+    reviews: 140,
+    distance: 320,
+    address: "عنوان تجريبي، المدينة",
+    phone: "+966500000003",
+    email: null
+  },
+  {
+    id: "demo-madinah-b",
+    nameAr: "فندق تجريبي د",
+    nameEn: "Demo Hotel D - Madinah",
+    city: "madinah",
+    price: 380,
+    reviews: 80,
+    review: 8.5,
+    distance: 520,
+    address: "عنوان تجريبي، المدينة",
+    phone: "+966500000004",
+    email: null
+  }
+];
+
+const PRICE_NOTE = "كل البيانات في هذي الصفحة تجريبية: أسماء الفنادق والأسعار والتقييمات والأرقام وهمية، والدفع والتواصل معطّلان.";
+const REAL_PRICE_NOTE = "الأسعار تقريبية بالدولار لليلة، وتتغير حسب التاريخ والتوفر. الحجز والتأكيد يتمان مع الفندق مباشرة.";
+
+// ===================== إعدادات الإصدار =====================
+// هذا الملف نسخة تجريبية. الدفع ما يشتغل حتى لو تغيّر إعداد السيرفر،
+// لأن الشرط هنا أيضاً. لا تحوّلها إلى false إلا بإصدار حقيقي معتمد.
+const DEMO_MODE = true;
+
+const CONFIG = window.HAJ_CONFIG || { demo: true, mutationsEnabled: false, fee: 0.01, serverReady: false, sandbox: false };
+const CONFIRM_FEE = Number(CONFIG.fee) || 0.01;
+// الدفع يحتاج: السيرفر يفتح العمليات + الصفحة مو في وضع تجريبي
+const MUTATIONS = CONFIG.mutationsEnabled === true && DEMO_MODE === false;
+
+const $ = function (id) { return document.getElementById(id); };
+
+let currentHotel = null;
+let piUser = null;
+let piAccessToken = "";
+let piReady = false;
+let busy = false;
+let paymentInFlight = false;
+let paymentWatchdog = null;
+let lastBooking = null;
+let reconcileRequired = false;
+let sawIncomplete = false;
+let incompleteResolved = false;
+
+const PENDING_KEY = "haj_pending_payment";
+
+// ===================== حالة الدفعة المعلّقة =====================
+function rememberPending(paymentId) {
+  try { localStorage.setItem(PENDING_KEY, paymentId); } catch (error) { /* التخزين غير متاح */ }
+}
+function pendingPayment() {
+  try { return localStorage.getItem(PENDING_KEY); } catch (error) { return null; }
+}
+function clearPending() {
+  try { localStorage.removeItem(PENDING_KEY); } catch (error) { /* التخزين غير متاح */ }
+}
+
+function lockForReconcile() {
+  reconcileRequired = true;
+  $("reconcileBox").classList.remove("hidden");
+  $("action").disabled = true;
+  setStatus("فيه دفعة سابقة ما اتأكدت. اضغط \"تحقق من الدفعة السابقة\" قبل أي محاولة جديدة.", "err");
+}
+
+function unlockReconcile() {
+  reconcileRequired = false;
+  $("reconcileBox").classList.add("hidden");
+  $("action").disabled = false;
+}
+
+// ===================== Pi SDK =====================
+async function initPi() {
+  if (!window.Pi || typeof window.Pi.init !== "function") {
+    return false;
+  }
+  try {
+    await window.Pi.init({ version: "2.0", sandbox: Boolean(CONFIG.sandbox) });
+    piReady = true;
+    return true;
+  } catch (error) {
+    console.error("Pi.init failed", error);
+    return false;
+  }
+}
+
+// دفعة سابقة لم تكتمل: نكملها لو فيها txid، وإلا نلغيها
+async function onIncompletePaymentFound(payment) {
+  sawIncomplete = true;
+  incompleteResolved = false;
+  try {
+    const paymentId = payment && payment.identifier;
+    if (!paymentId) return;
+    const txid = payment.transaction && payment.transaction.txid;
+
+    if (txid) {
+      let result = await post("/api/complete", {
+        paymentId: paymentId,
+        txid: txid,
+        accessToken: piAccessToken
+      });
+      if (!result.ok && result.error === "not_approved") {
+        const approved = await post("/api/approve", { paymentId: paymentId, accessToken: piAccessToken });
+        if (approved.ok) {
+          result = await post("/api/complete", {
+            paymentId: paymentId,
+            txid: txid,
+            accessToken: piAccessToken
+          });
+        }
+      }
+      incompleteResolved = result.ok === true;
+    } else {
+      const cancelled = await post("/api/cancel", { paymentId: paymentId, accessToken: piAccessToken });
+      incompleteResolved = cancelled.ok === true;
+    }
+    if (incompleteResolved) clearPending();
+  } catch (error) {
+    console.error("incomplete payment handling failed", error);
+    incompleteResolved = false;
+  }
+}
+
+function withTimeout(promise, ms, code) {
+  return new Promise(function (resolve, reject) {
+    const timer = setTimeout(function () { reject(new Error(code)); }, ms);
+    promise.then(
+      function (value) { clearTimeout(timer); resolve(value); },
+      function (error) { clearTimeout(timer); reject(error); }
+    );
+  });
+}
+
+async function login() {
+  if (piUser && piAccessToken) return piUser;
+  const auth = await withTimeout(
+    window.Pi.authenticate(["username", "payments"], onIncompletePaymentFound),
+    40000,
+    "login_timeout"
+  );
+  piUser = auth.user || null;
+  piAccessToken = auth.accessToken || "";
+  try {
+    const verified = await post("/api/auth/verify", { accessToken: piAccessToken });
+    if (verified && verified.ok && verified.uid) {
+      piUser = Object.assign({}, piUser, { uid: verified.uid });
+    }
+  } catch (error) {
+    console.warn("auth verify skipped", error);
+  }
+  return piUser;
+}
+
+// ===================== أدوات =====================
+function post(url, body) {
+  return fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  }).then(function (response) {
+    return response.json().catch(function () { return {}; }).then(function (data) {
+      return Object.assign({ ok: response.ok }, data);
+    });
+  });
+}
+
+function setStatus(text, cls) {
+  const el = $("status");
+  el.textContent = text;
+  el.className = "status " + (cls || "");
+}
+
+function todayISO() {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return now.getFullYear() + "-" + month + "-" + day;
+}
+
+function formatDate(iso) {
+  const parts = String(iso || "").split("-");
+  if (parts.length !== 3) return iso || "";
+  return "\u2066" + parts[2] + "/" + parts[1] + "/" + parts[0] + "\u2069";
+}
+
+function guestsLabel(count) {
+  if (count === 1) return "شخص واحد";
+  if (count === 2) return "شخصان";
+  if (count >= 3 && count <= 10) return count + " أشخاص";
+  return count + " شخصاً";
+}
+
+function digits(phone) {
+  return String(phone || "").replace(/[^\d]/g, "");
+}
+
+function normalizePhone(raw) {
+  const value = String(raw || "").trim();
+  if (!/^[+()\d\s-]+$/.test(value)) return "";
+  const clean = digits(value);
+  if (clean.length < 7 || clean.length > 15) return "";
+  return value.charAt(0) === "+" ? "+" + clean : clean;
+}
+
+function hotelCityName(hotel) {
+  const city = CITIES[hotel.city];
+  return city ? city.name : "";
+}
+
+// ===================== الواجهة =====================
+function renderList() {
+  const list = $("list");
+  list.textContent = "";
+
+  Object.keys(CITIES).forEach(function (cityId) {
+    const hotels = HOTELS.filter(function (hotel) { return hotel.city === cityId; });
+    if (!hotels.length) return;
+
+    const title = document.createElement("h2");
+    title.className = "city-title";
+    title.textContent = CITIES[cityId].name;
+    list.appendChild(title);
+
+    hotels.forEach(function (hotel) { list.appendChild(hotelCard(hotel)); });
+  });
+}
+
+function hotelCard(hotel) {
+  const card = document.createElement("article");
+  card.className = "hotel";
+
+  const head = document.createElement("div");
+  head.className = "head";
+
+  const title = document.createElement("h3");
+  title.textContent = hotel.nameAr;
+  head.appendChild(title);
+
+  if (hotel.review) {
+    const score = document.createElement("span");
+    score.className = "score";
+    score.textContent = Number(hotel.review).toFixed(1);
+    head.appendChild(score);
+  }
+  card.appendChild(head);
+
+  const nameEn = document.createElement("div");
+  nameEn.className = "meta en";
+  nameEn.textContent = hotel.nameEn;
+  card.appendChild(nameEn);
+
+  const where = document.createElement("div");
+  where.className = "meta";
+  const city = CITIES[hotel.city];
+  where.textContent =
+    hotelCityName(hotel) +
+    (hotel.distance ? " · " + hotel.distance + " م من " + (city ? city.haram : "الحرم") : "");
+  card.appendChild(where);
+
+  const price = document.createElement("div");
+  price.className = "price";
+  price.textContent = hotel.price + " دولار / الليلة";
+  if (hotel.reviews) {
+    const reviews = document.createElement("small");
+    reviews.textContent = " · " + hotel.reviews + " تقييم تجريبي";
+    price.appendChild(reviews);
+  }
+  card.appendChild(price);
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "استعرض الحجز (تجريبي)";
+  button.addEventListener("click", function () { openBooking(hotel.id); });
+  card.appendChild(button);
+
+  return card;
+}
+
+function openBooking(id) {
+  currentHotel = HOTELS.filter(function (hotel) { return hotel.id === id; })[0] || null;
+  if (!currentHotel) return;
+
+  $("bName").textContent = currentHotel.nameAr;
+  $("bCity").textContent =
+    hotelCityName(currentHotel) +
+    (currentHotel.distance ? " · " + currentHotel.distance + " م من " + CITIES[currentHotel.city].haram : "") +
+    " · " + currentHotel.price + " دولار / الليلة";
+
+  setStatus("");
+  $("summary").classList.add("hidden");
+  $("summary").textContent = "";
+  $("demoResult").classList.add("hidden");
+  $("demoResult").textContent = "";
+  $("contact").classList.add("hidden");
+  $("phoneError").classList.add("hidden");
+
+  const today = todayISO();
+  $("checkin").min = today;
+  $("checkout").min = today;
+
+  busy = false;
+  $("action").disabled = MUTATIONS ? reconcileRequired : false;
+  ["name", "phone", "checkin", "checkout", "guests"].forEach(function (el) { $(el).disabled = false; });
+
+  $("list").classList.add("hidden");
+  $("booking").classList.remove("hidden");
+  window.scrollTo(0, 0);
+}
+
+$("back").addEventListener("click", function () {
+  if (busy) return;
+  $("booking").classList.add("hidden");
+  $("list").classList.remove("hidden");
+});
+
+$("checkin").addEventListener("change", function () {
+  const checkin = $("checkin").value;
+  $("checkout").min = checkin || todayISO();
+  if ($("checkout").value && $("checkout").value <= checkin) $("checkout").value = "";
+});
+
+$("phone").addEventListener("blur", function () {
+  const raw = $("phone").value.trim();
+  $("phoneError").classList.toggle("hidden", !raw || Boolean(normalizePhone(raw)));
+});
+
+function bookingText(booking) {
+  return [
+    "طلب حجز من تطبيق haj",
+    "الفندق: " + booking.hotelName,
+    "المدينة: " + booking.hotelCity,
+    "الاسم: " + booking.name,
+    "الجوال: " + booking.guestPhone,
+    "الوصول: " + booking.checkin,
+    "المغادرة: " + booking.checkout,
+    "عدد الأشخاص: " + guestsLabel(booking.guests),
+    "رقم الطلب: " + booking.paymentId,
+    "أرجو تأكيد التوفر والسعر."
+  ].join("\n");
+}
+
+// ===================== الإجراء الرئيسي =====================
+$("action").addEventListener("click", async function () {
+  if (busy || paymentInFlight || reconcileRequired || !currentHotel) return;
+
+  const name = $("name").value.trim();
+  const guestPhone = normalizePhone($("phone").value);
+  const checkin = $("checkin").value;
+  const checkout = $("checkout").value;
+  const guests = Number($("guests").value);
+
+  if (!name) {
+    setStatus("اكتب الاسم أولاً.", "err");
+    $("name").focus();
+    return;
+  }
+  if (!guestPhone) {
+    $("phoneError").classList.remove("hidden");
+    setStatus("اكتب رقم جوال صحيح للتجربة، مثال: +966500000000", "err");
+    $("phone").focus();
+    return;
+  }
+  $("phoneError").classList.add("hidden");
+  if (!checkin || !checkout) {
+    setStatus("اختر تاريخ الوصول والمغادرة.", "err");
+    return;
+  }
+  if (!Number.isFinite(guests) || guests < 1) {
+    setStatus("عدد الأشخاص لازم يكون 1 على الأقل.", "err");
+    return;
+  }
+  if (checkout <= checkin) {
+    setStatus("تاريخ المغادرة لازم يكون بعد تاريخ الوصول.", "err");
+    return;
+  }
+
+  const booking = {
+    hotelId: currentHotel.id,
+    hotelName: currentHotel.nameAr,
+    hotelCity: hotelCityName(currentHotel),
+    phone: currentHotel.phone,
+    name: name,
+    guestPhone: guestPhone,
+    checkin: checkin,
+    checkout: checkout,
+    guests: guests,
+    paymentId: ""
+  };
+
+  showSummary(booking);
+
+  // النسخة التجريبية: نعرض ملخص الطلب فقط، بدون دفع وبدون إرسال
+  if (!MUTATIONS) {
+    showDemoResult();
+    return;
+  }
+
+  await startPayment(booking);
+});
+
+function showSummary(booking) {
+  const summary = $("summary");
+  summary.textContent = "";
+
+  const title = document.createElement("b");
+  title.textContent = booking.hotelName + " - " + booking.hotelCity;
+
+  const body = document.createElement("div");
+  body.textContent =
+    booking.name + " · " + booking.guestPhone + " | " +
+    formatDate(booking.checkin) + " إلى " + formatDate(booking.checkout) + " | " +
+    guestsLabel(booking.guests);
+
+  const fee = document.createElement("div");
+  fee.className = "fee";
+  fee.textContent = "رسوم التأكيد: " + CONFIRM_FEE + " Pi (غير قابلة للاسترداد، وليست ثمن الغرفة)";
+
+  summary.appendChild(title);
+  summary.appendChild(body);
+  summary.appendChild(fee);
+  summary.classList.remove("hidden");
+}
+
+function showDemoResult() {
+  const box = $("demoResult");
+  box.textContent =
+    "هذي معاينة تجريبية فقط. ما تم أي دفع، ولا تم إرسال أي شي لأي فندق. " +
+    "في الإصدار الحقيقي تدفع 0.01 Pi كرسوم تأكيد، بعدها تفتح أزرار التواصل مع الفندق.";
+  box.classList.remove("hidden");
+  setStatus("تم تجهيز المعاينة. الدفع والتواصل موقوفان في النسخة التجريبية.", "ok");
+}
+
+// ===================== مسار الدفع (يُفتح فقط في الإصدار الحقيقي) =====================
+async function startPayment(booking) {
+  busy = true;
+  paymentInFlight = true;
+  startPaymentWatchdog();
+  $("action").disabled = true;
+  ["name", "phone", "checkin", "checkout", "guests"].forEach(function (el) { $(el).disabled = true; });
+
+  try {
+    if (!piReady) {
+      const started = await initPi();
+      if (!started) throw new Error("pi_unavailable");
+    }
+
+    setStatus("جاري تسجيل الدخول بحساب Pi...");
+    await login();
+
+    setStatus("جاري تجهيز الدفع...");
+    await window.Pi.createPayment(
+      {
+        amount: CONFIRM_FEE,
+        memo: "رسوم تأكيد طلب - " + booking.hotelName,
+        metadata: {
+          app: "haj",
+          hotelId: booking.hotelId,
+          hotelName: booking.hotelName,
+          checkin: booking.checkin,
+          checkout: booking.checkout,
+          guests: booking.guests
+        }
+      },
+      {
+        onReadyForServerApproval: function (paymentId) {
+          rememberPending(paymentId);
+          return post("/api/approve", { paymentId: paymentId, accessToken: piAccessToken }).then(function (result) {
+            if (!result.ok) {
+              endPayment(true);
+              setStatus("تعذّر تأكيد الدفعة من السيرفر. حاول مرة ثانية.", "err");
+              throw new Error("approve_failed");
+            }
+          });
+        },
+        onReadyForServerCompletion: async function (paymentId, txid) {
+          const result = await post("/api/complete", {
+            paymentId: paymentId,
+            txid: txid,
+            accessToken: piAccessToken
+          });
+          if (!result.ok) {
+            // حالة غير معروفة: نقفل الدفع لين نتحقق من الدفعة السابقة
+            paymentInFlight = false;
+            clearTimeout(paymentWatchdog);
+            lockForReconcile();
+            throw new Error("complete_failed");
+          }
+          booking.paymentId = paymentId;
+          lastBooking = booking;
+          clearPending();
+          endPayment(true);
+          showContact(booking);
+          setStatus("تم تأكيد الطلب. أرسل التفاصيل للفندق من الزر التالي.", "ok");
+          $("action").disabled = true;
+          $("action").classList.add("hidden");
+        },
+        onCancel: function () {
+          clearPending();
+          endPayment(true);
+          setStatus("تم إلغاء العملية. لم يتم تأكيد الطلب.", "err");
+        },
+        onError: function (error) {
+          console.error(error);
+          // لو فيه دفعة مسجلة، الحالة غير معروفة → قفل وتحقق
+          if (pendingPayment()) {
+            paymentInFlight = false;
+            clearTimeout(paymentWatchdog);
+            lockForReconcile();
+          } else {
+            endPayment(true);
+            setStatus("تعذّر إتمام الدفع. حاول مرة ثانية.", "err");
+          }
+        }
+      }
+    );
+  } catch (error) {
+    console.error(error);
+    const code = String(error && error.message);
+    if (code === "pi_unavailable") {
+      endPayment(true);
+      setStatus("افتح التطبيق من Pi Browser، سجّل الدخول، وبعدها حاول مرة ثانية.", "err");
+    } else if (code === "login_timeout") {
+      endPayment(true);
+      setStatus("لم يكتمل تسجيل الدخول. تأكد أنك داخل Pi Browser ثم حاول مرة ثانية.", "err");
+    } else if (code === "approve_failed" || code === "complete_failed") {
+      // الرسالة انعرضت داخل الـ callback
+    } else {
+      endPayment(true);
+      setStatus("تعذّر بدء الدفع. حاول مرة ثانية.", "err");
+    }
+  }
+}
+
+// مهلة الدفع: ما نفتح محاولة جديدة، نطلب تحقق أولاً
+function startPaymentWatchdog() {
+  clearTimeout(paymentWatchdog);
+  paymentWatchdog = setTimeout(function () {
+    if (!paymentInFlight) return;
+    paymentInFlight = false;
+    lockForReconcile();
+  }, 5 * 60 * 1000);
+}
+
+function endPayment(allowNew) {
+  paymentInFlight = false;
+  clearTimeout(paymentWatchdog);
+  paymentWatchdog = null;
+  busy = false;
+  $("action").disabled = allowNew ? reconcileRequired : true;
+  ["name", "phone", "checkin", "checkout", "guests"].forEach(function (el) { $(el).disabled = false; });
+}
+
+// ===================== التحقق من دفعة سابقة =====================
+$("reconcile").addEventListener("click", async function () {
+  if (busy) return;
+  busy = true;
+  $("reconcile").disabled = true;
+  setStatus("جاري التحقق من الدفعة السابقة...");
+  try {
+    if (!piReady) await initPi();
+    sawIncomplete = false;
+    incompleteResolved = false;
+    await login();
+    if (!sawIncomplete) {
+      // Pi ما رجّع دفعة معلّقة لهذا المستخدم
+      clearPending();
+      unlockReconcile();
+      setStatus("ما فيه دفعة معلّقة. تقدر تكمل.", "ok");
+    } else if (incompleteResolved) {
+      unlockReconcile();
+      setStatus("تم التحقق من الدفعة السابقة. تقدر تكمل.", "ok");
+    } else {
+      setStatus("تعذّر التحقق الآن. الدفع يبقى مقفلاً لين ينجح التحقق.", "err");
+    }
+  } catch (error) {
+    console.error(error);
+    setStatus("تعذّر التحقق الآن. الدفع يبقى مقفلاً لين ينجح التحقق.", "err");
+  } finally {
+    busy = false;
+    $("reconcile").disabled = false;
+  }
+});
+
+// ===================== التواصل (الإصدار الحقيقي فقط) =====================
+function showContact(booking) {
+  const text = encodeURIComponent(bookingText(booking));
+  $("send").href = "https://wa.me/" + digits(booking.phone) + "?text=" + text;
+  $("call").href = "tel:+" + digits(booking.phone);
+  $("phoneShown").textContent = booking.phone;
+  $("contact").classList.remove("hidden");
+}
+
+async function copyDetails() {
+  if (!lastBooking) return;
+  const text = bookingText(lastBooking);
+  let copied = false;
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    }
+  } catch (error) { copied = false; }
+  if (!copied) {
+    try {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.top = "-1000px";
+      document.body.appendChild(area);
+      area.select();
+      copied = document.execCommand("copy");
+      document.body.removeChild(area);
+    } catch (error) { copied = false; }
+  }
+  setStatus(copied ? "تم نسخ تفاصيل الطلب." : "تعذّر النسخ تلقائياً.", copied ? "ok" : "err");
+}
+
+$("copy").addEventListener("click", copyDetails);
+
+// ===================== بدء التشغيل =====================
+$("footNote").textContent = MUTATIONS ? REAL_PRICE_NOTE : PRICE_NOTE;
+renderList();
+
+if (MUTATIONS) {
+  // الإصدار الحقيقي فقط: نخفي علامات النسخة التجريبية ونحمّل Pi SDK
+  ["demoPill", "demoBanner", "demoPayLine"].forEach(function (id) {
+    $(id).classList.add("hidden");
+  });
+  $("action").textContent = "تأكيد الطلب ودفع " + CONFIRM_FEE + " Pi";
+  initPi();
+  if (pendingPayment()) lockForReconcile();
+}
+</script>
+</body>
+</html>
