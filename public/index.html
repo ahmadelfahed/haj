@@ -1,5 +1,65 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+  <script>
+/* صندوق تسجيل الدخول بحساب Pi */
+document.addEventListener("DOMContentLoaded", function () {
+  var css = ".signin{background:#fff;border:2px solid var(--green);border-radius:12px;padding:12px 14px;margin-bottom:16px}"
+    + ".signin .t{font-weight:800;color:var(--green);margin-bottom:2px}"
+    + ".signin .b{font-size:14px;color:#444}"
+    + ".signin .status{margin-top:10px;font-weight:600;min-height:1.4em}"
+    + ".signin .status.err{color:#b00020}"
+    + ".signin .status.ok{color:var(--green)}";
+  var st = document.createElement("style");
+  st.textContent = css;
+  document.head.appendChild(st);
+  var box = document.createElement("div");
+  box.className = "signin";
+  box.id = "signinBox";
+  box.innerHTML = '<div class="t">تجربة تسجيل الدخول بحساب Pi</div>'
+    + '<div class="b">تجربة دخول فقط: ما فيها دفع، وما فيها إرسال لأي فندق.</div>'
+    + '<button class="secondary" id="signin" type="button">سجّل الدخول بحساب Pi</button>'
+    + '<div class="status" id="signinStatus" role="status" aria-live="polite"></div>';
+  var banner = document.getElementById("demoBanner");
+  var main = document.querySelector("main");
+  if (banner && banner.parentNode) banner.parentNode.insertBefore(box, banner.nextSibling);
+  else if (main) main.insertBefore(box, main.firstChild);
+  else document.body.appendChild(box);
+  var btn = box.querySelector("#signin");
+  var out = box.querySelector("#signinStatus");
+  function setSt(t, cls) { out.className = "status" + (cls ? " " + cls : ""); out.textContent = t; }
+  btn.addEventListener("click", async function () {
+    setSt("", "");
+    if (!window.Pi || typeof window.Pi.init !== "function") {
+      setSt("تسجيل الدخول يشتغل بس جوّا Pi Browser.", "err");
+      return;
+    }
+    btn.disabled = true;
+    try {
+      try { await window.Pi.init({ version: "2.0", sandbox: false }); } catch (e) {}
+      setSt("جاري تسجيل الدخول...", "");
+      var auth = await window.Pi.authenticate(["username"], function () {});
+      var token = auth && auth.accessToken ? String(auth.accessToken) : "";
+      if (!token) throw new Error("no_token");
+      var res = await fetch("/api/auth/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ accessToken: token })
+      });
+      var data = await res.json().catch(function () { return {}; });
+      if (!data || !data.ok) {
+        setSt("ما قدرنا نتحقق من الحساب. جرّب مرة ثانية.", "err");
+        return;
+      }
+      setSt("مسجّل الدخول: " + (data.username || "حساب Pi"), "ok");
+      btn.textContent = "تم تسجيل الدخول";
+    } catch (e) {
+      setSt("ما صار تسجيل دخول. جرّب مرة ثانية.", "err");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+});
+</script>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
