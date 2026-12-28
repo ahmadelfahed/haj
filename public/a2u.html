@@ -1,0 +1,12 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UID</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<body style="font-family:system-ui;padding:24px;background:#0e141b;color:#eef2f6">
+<h2>تطبيق haj — UID</h2>
+<button id="b" disabled style="padding:14px;font-size:17px;border-radius:12px;border:0;background:#f0b429;font-weight:700">تسجيل الدخول بـ Pi</button>
+<p id="s">جاري التحميل…</p>
+<div id="u" style="font-family:monospace;direction:ltr;text-align:left;font-size:18px;word-break:break-all;background:#0b1219;border:1px dashed #33465a;border-radius:10px;padding:12px;color:#9fe8b0"></div>
+<script>
+Pi.init({version:"2.0"}).then(function(){document.getElementById("b").disabled=false;document.getElementById("s").textContent="اضغط الزر";}).catch(function(){document.getElementById("s").textContent="افتح الصفحة من داخل Pi Browser";});
+document.getElementById("b").onclick=async function(){var b=document.getElementById("b");b.disabled=true;try{var a=await Pi.authenticate(["username","payments","wallet_address"],function(){});document.getElementById("u").textContent=a.user.uid;document.getElementById("s").textContent="انسخ الـ UID وابعته لصاحب التطبيق";}catch(e){document.getElementById("s").textContent="فشل: "+(e&&e.message||e);b.disabled=false;}};
+</script>
+</body></html>
