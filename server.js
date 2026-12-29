@@ -23,7 +23,7 @@ const express = require("express");
 
 // ===== مفاتيح الإصدار (تعديل كود، مو متغير بيئة) =====
 const DEMO_MODE = false;
-const PAYMENT_MUTATIONS_ENABLED = false;
+const PAYMENT_MUTATIONS_ENABLED = true;
 
 const PORT = Number(process.env.PORT) || 3000;
 const PI_API = "https://api.minepi.com/v2";
