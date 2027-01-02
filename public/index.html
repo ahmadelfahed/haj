@@ -367,6 +367,16 @@ function onIncompletePaymentFound(payment) {
   pendingFromAuth = payment || null;
 }
 
+// آخر سبب فشل من محاولة إكمال الدفعة (يظهر على الشاشة)
+let lastResolveError = "";
+
+function describeFailure(result) {
+  const parts = [String((result && result.error) || "unknown")];
+  if (result && result.piError) parts.push(String(result.piError));
+  if (result && result.piMessage) parts.push(String(result.piMessage));
+  return parts.join(" · ");
+}
+
 // تُستدعى بعد تسجيل الدخول، لما يكون التوكن صار جاهز
 async function resolveIncompletePayment(payment) {
   incompleteResolved = false;
@@ -392,6 +402,10 @@ async function resolveIncompletePayment(payment) {
         }
       }
       incompleteResolved = result.ok === true;
+      if (!incompleteResolved) {
+        lastResolveError = describeFailure(result);
+        setStatus("تعذّر الإكمال: " + lastResolveError, "err");
+      }
     } else {
       const cancelled = await post("/api/cancel", { paymentId: paymentId, accessToken: piAccessToken });
       incompleteResolved = cancelled.ok === true;
@@ -860,7 +874,11 @@ $("reconcile").addEventListener("click", async function () {
       unlockReconcile();
       setStatus("تم التحقق من الدفعة السابقة. تقدر تكمل.", "ok");
     } else {
-      setStatus("تعذّر التحقق الآن. الدفع يبقى مقفلاً لين ينجح التحقق.", "err");
+      setStatus(
+        "تعذّر التحقق الآن. الدفع يبقى مقفلاً لين ينجح التحقق." +
+          (lastResolveError ? " · " + lastResolveError : ""),
+        "err"
+      );
     }
   } catch (error) {
     console.error(error);
