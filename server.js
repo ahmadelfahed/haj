@@ -304,8 +304,27 @@ app.post("/api/complete", rateLimit, async (req, res) => {
     completedPayments.add(paymentId);
     return res.json({ ok: true, paymentId: paymentId, alreadyCompleted: true });
   }
+  // الدفعة لازم تكون موافَق عليها قبل الإكمال. إذا ما كانت، نوافق نحن هنا
+  // بدل ما نرجّع not_approved. 400 already_approved يعني أنها موافَق عليها أصلاً.
   if (payment.developer_approved !== true) {
-    return res.status(409).json({ error: "not_approved" });
+    const approvedNow = await piRequest(
+      "POST",
+      "/payments/" + encodeURIComponent(paymentId) + "/approve"
+    );
+    const alreadyApproved =
+      approvedNow.status === 400 &&
+      Boolean(approvedNow.data) &&
+      approvedNow.data.error === "already_approved";
+    if (!approvedNow.ok && !alreadyApproved) {
+      console.error("[haj] فشلت الموافقة قبل الإكمال:", paymentId, approvedNow.status, approvedNow.data);
+      return res.status(502).json({
+        error: "approve_failed",
+        status: approvedNow.status,
+        piError: (approvedNow.data && approvedNow.data.error) || null,
+        piMessage: (approvedNow.data && approvedNow.data.error_message) || null,
+      });
+    }
+    console.log("[haj] موافقة قبل الإكمال:", paymentId, alreadyApproved ? "already_approved" : "approved");
   }
   const paymentTxid = payment.transaction && payment.transaction.txid;
   if (paymentTxid && String(paymentTxid) !== txid) {
@@ -320,7 +339,12 @@ app.post("/api/complete", rateLimit, async (req, res) => {
   );
   if (!done.ok) {
     console.error("[haj] فشل الإكمال:", paymentId, done.status, done.data);
-    return res.status(502).json({ error: "complete_failed", status: done.status });
+    return res.status(502).json({
+      error: "complete_failed",
+      status: done.status,
+      piError: (done.data && done.data.error) || null,
+      piMessage: (done.data && done.data.error_message) || null,
+    });
   }
   completedPayments.add(paymentId);
   console.log("[haj] تم إكمال الدفعة:", paymentId);
