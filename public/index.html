@@ -357,13 +357,22 @@ async function initPi() {
   }
 }
 
-// دفعة سابقة لم تكتمل: نكملها لو فيها txid، وإلا نلغيها
-async function onIncompletePaymentFound(payment) {
+// دفعة سابقة لم تكتمل: نمسكها هنا بس، ونكمّلها بعد ما يصير عندنا توكن صالح.
+// (Pi ينادي هالدالة أثناء authenticate، وقبلها piAccessToken بعده فاضي)
+let pendingFromAuth = null;
+
+function onIncompletePaymentFound(payment) {
   sawIncomplete = true;
+  incompleteResolved = false;
+  pendingFromAuth = payment || null;
+}
+
+// تُستدعى بعد تسجيل الدخول، لما يكون التوكن صار جاهز
+async function resolveIncompletePayment(payment) {
   incompleteResolved = false;
   try {
     const paymentId = payment && payment.identifier;
-    if (!paymentId) return;
+    if (!paymentId || !piAccessToken) return false;
     const txid = payment.transaction && payment.transaction.txid;
 
     if (txid) {
@@ -392,6 +401,7 @@ async function onIncompletePaymentFound(payment) {
     console.error("incomplete payment handling failed", error);
     incompleteResolved = false;
   }
+  return incompleteResolved;
 }
 
 function withTimeout(promise, ms, code) {
@@ -404,8 +414,9 @@ function withTimeout(promise, ms, code) {
   });
 }
 
-async function login() {
-  if (piUser && piAccessToken) return piUser;
+async function login(force) {
+  if (!force && piUser && piAccessToken) return piUser;
+  pendingFromAuth = null;
   const auth = await withTimeout(
     window.Pi.authenticate(["username", "payments"], onIncompletePaymentFound),
     40000,
@@ -420,6 +431,12 @@ async function login() {
     }
   } catch (error) {
     console.warn("auth verify skipped", error);
+  }
+  // التوكن صار جاهز: هلأ نكمّل الدفعة المعلّقة (لو في)
+  if (pendingFromAuth) {
+    const payment = pendingFromAuth;
+    pendingFromAuth = null;
+    await resolveIncompletePayment(payment);
   }
   return piUser;
 }
@@ -833,7 +850,7 @@ $("reconcile").addEventListener("click", async function () {
     if (!piReady) await initPi();
     sawIncomplete = false;
     incompleteResolved = false;
-    await login();
+    await login(true);
     if (!sawIncomplete) {
       // Pi ما رجّع دفعة معلّقة لهذا المستخدم
       clearPending();
@@ -907,3 +924,4 @@ if (MUTATIONS) {
 </script>
 </body>
 </html>
+
